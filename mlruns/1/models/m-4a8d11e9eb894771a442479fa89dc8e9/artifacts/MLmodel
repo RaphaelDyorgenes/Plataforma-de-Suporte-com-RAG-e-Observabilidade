@@ -1,0 +1,49 @@
+artifact_path: file:C:/Users/rapha/Desktop/Tech Challenge/Plataforma de Suporte com
+  RAG e Observabilidade/mlruns/1/models/m-4a8d11e9eb894771a442479fa89dc8e9/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.pkl
+    predict_fn: predict
+    python_version: 3.14.3
+  sklearn:
+    code: null
+    pickled_model: model.pkl
+    serialization_format: cloudpickle
+    sklearn_version: 1.9.1
+    skops_trusted_types: null
+is_signature_from_type_hint: false
+mlflow_version: 3.18.0
+model_id: m-4a8d11e9eb894771a442479fa89dc8e9
+model_size_bytes: 7327
+model_uuid: m-4a8d11e9eb894771a442479fa89dc8e9
+prompts: null
+run_id: a0bce14f3bca4c068c72e4de731c56a1
+saved_input_example_info:
+  artifact_path: input_example.json
+  pandas_orient: split
+  serving_input_path: serving_input_example.json
+  type: dataframe
+signature:
+  inputs: '[{"type": "double", "name": "age", "required": true}, {"type": "double",
+    "name": "campaign", "required": true}, {"type": "double", "name": "pdays", "required":
+    true}, {"type": "double", "name": "previous", "required": true}, {"type": "double",
+    "name": "emp.var.rate", "required": true}, {"type": "double", "name": "cons.price.idx",
+    "required": true}, {"type": "double", "name": "cons.conf.idx", "required": true},
+    {"type": "double", "name": "euribor3m", "required": true}, {"type": "double",
+    "name": "nr.employed", "required": true}, {"type": "string", "name": "job", "required":
+    true}, {"type": "string", "name": "marital", "required": true}, {"type": "string",
+    "name": "education", "required": true}, {"type": "string", "name": "default",
+    "required": true}, {"type": "string", "name": "housing", "required": true}, {"type":
+    "string", "name": "loan", "required": true}, {"type": "string", "name": "contact",
+    "required": true}, {"type": "string", "name": "month", "required": true}, {"type":
+    "string", "name": "day_of_week", "required": true}, {"type": "string", "name":
+    "poutcome", "required": true}]'
+  outputs: '[{"type": "tensor", "tensor-spec": {"dtype": "float64", "shape": [-1,
+    2]}}]'
+  params: null
+type_hint_from_example: false
+utc_time_created: '2026-12-07 22:44:54.189745'

@@ -1,0 +1,36 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bank-marketing-api
+    ports:
+      - "8000:8000"
+    environment:
+      - MODELS_DIR=/app/models
+    volumes:
+      - ./models:/app/models:ro
+    restart: unless-stopped
+
+  mlflow:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bank-marketing-mlflow
+    ports:
+      - "5000:5000"
+    command:
+      - mlflow
+      - ui
+      - --backend-store-uri
+      - sqlite:////app/mlflow.db
+      - --default-artifact-root
+      - /app/mlruns
+      - --host
+      - 0.0.0.0
+      - --port
+      - "5000"
+    volumes:
+      - ./mlflow.db:/app/mlflow.db
+      - ./mlruns:/app/mlruns
+    restart: unless-stopped

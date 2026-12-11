@@ -1,0 +1,79 @@
+{
+  "best_model": "random_forest",
+  "mlflow_run_id": "df9bc9d6d370493dbcad399a44bc76bf",
+  "mlflow_experiment_name": "bank-marketing-triage",
+  "mlflow_tracking_uri": "sqlite:///C:/Users/rapha/Desktop/Tech Challenge/Plataforma de Suporte com RAG e Observabilidade/mlflow.db",
+  "dataset_rows_cleaned": 41176,
+  "feature_columns": [
+    "age",
+    "campaign",
+    "pdays",
+    "previous",
+    "emp.var.rate",
+    "cons.price.idx",
+    "cons.conf.idx",
+    "euribor3m",
+    "nr.employed",
+    "job",
+    "marital",
+    "education",
+    "default",
+    "housing",
+    "loan",
+    "contact",
+    "month",
+    "day_of_week",
+    "poutcome"
+  ],
+  "target_mapping": {
+    "0": "no",
+    "1": "yes"
+  },
+  "metrics": {
+    "accuracy": 0.8540553666828558,
+    "precision": 0.40616438356164386,
+    "recall": 0.6390086206896551,
+    "f1": 0.4966499162479062,
+    "f1_macro": 0.7056524219126494,
+    "roc_auc": 0.8142738590680029
+  },
+  "all_runs": [
+    {
+      "model_name": "logistic_regression",
+      "run_id": "57819ed6537f42ffbcbf6415a3b792f8",
+      "metrics": {
+        "accuracy": 0.8302574065080136,
+        "precision": 0.3591127098321343,
+        "recall": 0.6454741379310345,
+        "f1": 0.46147919876733434,
+        "f1_macro": 0.6803648516177404,
+        "roc_auc": 0.8002313979248061
+      }
+    },
+    {
+      "model_name": "random_forest",
+      "run_id": "df9bc9d6d370493dbcad399a44bc76bf",
+      "metrics": {
+        "accuracy": 0.8540553666828558,
+        "precision": 0.40616438356164386,
+        "recall": 0.6390086206896551,
+        "f1": 0.4966499162479062,
+        "f1_macro": 0.7056524219126494,
+        "roc_auc": 0.8142738590680029
+      }
+    },
+    {
+      "model_name": "xgboost",
+      "run_id": "295d00b7e69149749f6849d8c0d963e0",
+      "metrics": {
+        "accuracy": 0.8471345313258863,
+        "precision": 0.3930187459599224,
+        "recall": 0.6551724137931034,
+        "f1": 0.4913131313131313,
+        "f1_macro": 0.7006826426730692,
+        "roc_auc": 0.8098830786525867
+      }
+    }
+  ],
+  "trained_at_utc": "2026-12-07T22:38:15.290106+00:00"
+}
