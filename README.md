@@ -1,85 +1,87 @@
-# Plataforma de Classificação de Campanhas Bancárias com MLflow, FastAPI e Validação Estrutural
+# Plataforma de Suporte Hibrido com Triagem ML, RAG e Observabilidade
 
 ![Python](https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54)
 ![Scikit-Learn](https://img.shields.io/badge/scikit--learn-%23F7931E.svg?style=for-the-badge&logo=scikit-learn&logoColor=white)
 ![XGBoost](https://img.shields.io/badge/XGBoost-189FDD?style=for-the-badge&logo=xgboost&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-005571?style=for-the-badge&logo=fastapi)
 ![MLflow](https://img.shields.io/badge/mlflow-%23d9ead3.svg?style=for-the-badge&logo=mlflow&logoColor=blue)
+![LangChain](https://img.shields.io/badge/LangChain-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white)
 ![Pandas](https://img.shields.io/badge/pandas-%23150458.svg?style=for-the-badge&logo=pandas&logoColor=white)
-![NumPy](https://img.shields.io/badge/numpy-%23013243.svg?style=for-the-badge&logo=numpy&logoColor=white)
 ![Pydantic](https://img.shields.io/badge/Pydantic-E92063?style=for-the-badge&logo=pydantic&logoColor=white)
 ![Pandera](https://img.shields.io/badge/Pandera-3B82F6?style=for-the-badge&logo=python&logoColor=white)
 ![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?style=for-the-badge&logo=docker&logoColor=white)
 ![pytest](https://img.shields.io/badge/pytest-%23ffffff.svg?style=for-the-badge&logo=pytest&logoColor=2f9fe3)
 
-Solução de Engenharia de Machine Learning para predição de subscrição de depósito a prazo utilizando o conjunto de dados **Bank Marketing (UCI / Banco de Portugal)**, integrando validação estrutural rigorosa (**Pydantic v2** e **Pandera**), treinamento comparativo com rastreamento no **MLflow**, API REST em **FastAPI**, empacotamento **Docker** e desenho arquitetural para nuvem.
+Solucao ponta a ponta de Engenharia de Machine Learning combinando triagem classica de campanhas bancarias (**Bank Marketing - UCI / Banco de Portugal**), rastreamento de experimentos com **MLflow**, validacao estrutural rigorosa (**Pydantic v2** e **Pandera**), monitoramento de **Data Drift** com **Evidently AI**, camada de **IA Generativa com RAG (LangChain + FAISS + PDF)** protegida por **Guardrails** e **Privacy by Design (LGPD)**, empacotamento **Docker** e desenho arquitetural para nuvem.
 
 ---
 
 ## 1. Contexto e Dados
 
-Em instituições financeiras, campanhas ativas de telemarketing para oferta de depósitos a prazo envolvem elevado custo operacional, pressão sobre equipes de atendimento e desgaste no relacionamento com clientes quando realizadas sem priorização adequada. Nesse cenário, modelos de aprendizado de máquina permitem estimar, previamente ao contato, a probabilidade de adesão de cada cliente a partir de seu perfil cadastral, histórico de campanhas anteriores e contexto macroeconômico.
+Em instituicoes financeiras, operacoes de suporte e campanhas ativas de deposito a prazo demandam tanto priorizacao preditiva quanto atendimento tecnico padronizado. Este projeto integra as duas frentes em uma unica plataforma de API:
 
-Entretanto, a transposição de um modelo preditivo para um ambiente produtivo exige mais do que o ajuste de algoritmos em cadernos exploratórios. Sem engenharia de software e práticas de MLOps, sistemas de inferência ficam expostos a falhas silenciosas, resultados não reprodutíveis e métricas artificialmente infladas. Por esse motivo, este projeto estrutura um fluxo completo orientado a três desafios centrais:
+- **Prevencao de Data Leakage:** o atributo `duration` (duracao da chamada em segundos) so existe apos o encerramento do contato, sendo descartado no treinamento e bloqueado no contrato da API (`extra="forbid"`).
+- **Desbalanceamento de classes:** apenas **11,27%** dos contatos historicos resultam em subscricao positiva (`yes`). Todos os classificadores aplicam ponderacao de classes e sao avaliados por *F1-Score*, *Precisao*, *Recall* e *ROC-AUC*.
+- **Integridade de contratos e observabilidade:** contratos declarativos (**Pydantic v2** e **Pandera**) impedem dados malformados, enquanto o **Evidently AI** monitora degradacao estatistica silenciosa (*Data Drift*).
+- **Suporte generativo seguro:** duvidas tecnicas e operacionais sao respondidas via **RAG** sobre o manual oficial em PDF, passando por **Guardrails** contra *prompt injection* e por mascaramento automatico de dados pessoais (**LGPD**) antes de qualquer chamada ao LLM.
 
-- **Prevenção de *Data Leakage*:** o atributo `duration` (duração da chamada em segundos) exerce forte correlação com o desfecho, mas só passa a existir após o encerramento da ligação. Para viabilizar predições realistas pré-contato, a variável é descartada no treinamento e explicitamente bloqueada no contrato da API (`extra="forbid"`).
-- **Desbalanceamento de classes:** apenas **11,27%** dos contatos históricos resultam em subscrição positiva (`yes`). A simples otimização por acurácia favoreceria a classe majoritária (`no`), razão pela qual todos os classificadores utilizam ponderação de classes e são avaliados por *F1-Score*, *Precisão*, *Recall* e *ROC-AUC*.
-- **Integridade de contratos e reprodutibilidade:** dados recebidos em produção podem conter categorias desconhecidas, valores fora de faixa, formatos numéricos inválidos ou inconsistências históricas de campanha. A combinação de contratos declarativos (**Pydantic v2** e **Pandera**), rastreamento experimental (**MLflow**) e empacotamento imutável (**Docker**) assegura previsibilidade entre treino e inferência.
-
-O conjunto de dados `data/raw/bank-additional-full.csv` (UCI / Banco de Portugal) reúne **41.188** registros brutos coletados entre maio de 2008 e novembro de 2010. Após a remoção de **12** registros duplicados exatos, obtêm-se **41.176** instâncias únicas, particionadas de forma estratificada pela variável alvo (`random_state = 42`) em **32.940** amostras de treinamento (`80%`) e **8.236** amostras de teste (`20%`).
+O conjunto `data/raw/bank-additional-full.csv` reune **41.188** registros brutos. Apos a remocao de **12** duplicatas exatas, obtem-se **41.176** instancias unicas particionadas de forma estratificada (`random_state = 42`) em **32.940** amostras de treino (`80%`) e **8.236** de teste (`20%`).
 
 <details>
-<summary><strong>Dicionário de variáveis do dataset (19 atributos preditivos + alvo)</strong></summary>
+<summary><strong>Dicionario de variaveis do dataset (19 atributos preditivos + alvo)</strong></summary>
 
-| Variável | Tipo | Descrição | Domínio |
+| Variavel | Tipo | Descricao | Dominio |
 | :--- | :--- | :--- | :--- |
 | `age` | Int | Idade do cliente em anos | 17 a 100 |
-| `job` | Str | Ocupação profissional | 12 categorias (`admin.`, ..., `unknown`) |
+| `job` | Str | Ocupacao profissional | 12 categorias (`admin.`, ..., `unknown`) |
 | `marital` | Str | Estado civil | `divorced`, `married`, `single`, `unknown` |
-| `education` | Str | Nível de escolaridade | 8 categorias (`basic.4y`, ..., `unknown`) |
-| `default` | Str | Possui crédito em inadimplência | `no`, `yes`, `unknown` |
+| `education` | Str | Nivel de escolaridade | 8 categorias (`basic.4y`, ..., `unknown`) |
+| `default` | Str | Possui credito em inadimplencia | `no`, `yes`, `unknown` |
 | `housing` | Str | Possui financiamento habitacional | `no`, `yes`, `unknown` |
-| `loan` | Str | Possui empréstimo pessoal | `no`, `yes`, `unknown` |
-| `contact` | Str | Canal de comunicação | `cellular`, `telephone` |
-| `month` | Str | Mês do último contato | `jan` a `dec` |
-| `day_of_week` | Str | Dia útil do último contato | `mon`, `tue`, `wed`, `thu`, `fri` |
+| `loan` | Str | Possui emprestimo pessoal | `no`, `yes`, `unknown` |
+| `contact` | Str | Canal de comunicacao | `cellular`, `telephone` |
+| `month` | Str | Mes do ultimo contato | `jan` a `dec` |
+| `day_of_week` | Str | Dia util do ultimo contato | `mon`, `tue`, `wed`, `thu`, `fri` |
 | `campaign` | Int | Contatos na campanha atual | 1 a 100 |
 | `pdays` | Int | Dias desde o contato anterior (`999` = sem contato) | 0 a 999 |
-| `previous` | Int | Contatos anteriores à campanha atual | 0 a 50 |
+| `previous` | Int | Contatos anteriores a campanha atual | 0 a 50 |
 | `poutcome` | Str | Resultado da campanha anterior | `failure`, `nonexistent`, `success` |
-| `emp.var.rate` | Float | Taxa de variação do emprego | `-10.0` a `10.0` |
-| `cons.price.idx` | Float | Índice de preços ao consumidor | `80.0` a `120.0` |
-| `cons.conf.idx` | Float | Índice de confiança do consumidor | `-100.0` a `0.0` |
+| `emp.var.rate` | Float | Taxa de variacao do emprego | `-10.0` a `10.0` |
+| `cons.price.idx` | Float | Indice de precos ao consumidor | `80.0` a `120.0` |
+| `cons.conf.idx` | Float | Indice de confianca do consumidor | `-100.0` a `0.0` |
 | `euribor3m` | Float | Taxa Euribor de 3 meses | `0.0` a `20.0` |
-| `nr.employed` | Float | Número de empregados | `4000.0` a `6000.0` |
-| `y` | Str | Subscrição de depósito a prazo (alvo) | `no` / `yes` |
+| `nr.employed` | Float | Numero de empregados | `4000.0` a `6000.0` |
+| `y` | Str | Subscricao de deposito a prazo (alvo) | `no` / `yes` |
 
 </details>
 
 ---
 
-## 2. Arquitetura da Solução
+## 2. Arquitetura da Solucao
 
 ```mermaid
 flowchart LR
-    Data["bank-additional-full.csv\n(41.176 registros limpos)"] --> ValTrain["Pandera\n(Contrato de Treino)"]
-    ValTrain --> Train["Pipeline Scikit-Learn\n(LR | RF | XGBoost)"]
+    Data["bank-additional-full.csv\n(41.176 registros)"] --> ValTrain["Pandera\n(Contrato de Treino)"]
+    ValTrain --> Train["Scikit-Learn / XGBoost"]
     Train --> MLflow["MLflow Local\n(sqlite:///mlflow.db)"]
-    Train --> Artifact["models/model.joblib\n(random_forest)"]
+    Train --> Artifact["models/model.joblib"]
+    Data --> Drift["Evidently AI\n(reports/data_drift_report.html)"]
 
-    Client["Requisição JSON"] --> API["FastAPI\n(Pydantic v2 + Pandera)"]
-    API -->|Inválido| Err["HTTP 422"]
-    Artifact --> API
-    API -->|Válido| Resp["Predição + Probabilidade"]
+    Client["Cliente / Swagger"] --> API["FastAPI\n(Pydantic v2 + Pandera)"]
+    API -->|POST /predict| Artifact
+    API -->|POST /chat| Guard["Guardrails + LGPD\n(Prompt Injection e PII)"]
+    Guard -->|Bloqueado| Refuse["Recusa Segura"]
+    Guard -->|Sanitizado| RAG["LangChain + FAISS\n(Manual PDF)"]
+    RAG --> LLM["OpenAI / Gemini / Fallback Local"]
 ```
 
 ---
 
-## 3. Modelagem, Rastreamento e Validação Estrutural
+## 3. Modelagem, Rastreamento e Validacao Estrutural (Fases 1, 2 e 3)
 
-### 3.1. Comparação de modelos no MLflow (`bank-marketing-triage`)
+### 3.1. Comparacao de modelos no MLflow (`bank-marketing-triage`)
 
-O pré-processamento utiliza `ColumnTransformer` (`StandardScaler` nas 9 variáveis numéricas e `OneHotEncoder(handle_unknown="ignore")` nas 10 categóricas) dentro de um `Pipeline`, com balanceamento de classes (`class_weight="balanced"` / `scale_pos_weight`). Todos os experimentos, parâmetros, métricas e assinaturas são registrados em `sqlite:///mlflow.db`:
+O pre-processamento usa `ColumnTransformer` (`StandardScaler` nas 9 variaveis numericas e `OneHotEncoder(handle_unknown="ignore")` nas 10 categoricas) dentro de um `Pipeline`, com balanceamento de classes (`class_weight="balanced"` / `scale_pos_weight`).
 
 | Modelo | Accuracy | Precision | Recall | F1 (`yes`) | F1 Macro | ROC-AUC |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -91,25 +93,57 @@ O pré-processamento utiliza `ColumnTransformer` (`StandardScaler` nas 9 variáv
 
 ### 3.2. Dupla camada de contratos de dados
 
-1. **Pydantic v2 (`src/api/schemas.py`):** tipagem estrita via `Literal`, limites numéricos, bloqueio de `NaN`/`Inf`, rejeição de campos não previstos (`extra="forbid"`) e `@model_validator` impondo consistência histórica (`previous == 0` ⇔ `poutcome == "nonexistent"` e `pdays == 999`).
-2. **Pandera (`src/validation/schemas.py`):** validação tabular (`DataFrameSchema`) aplicada antes do treinamento e durante a inferência, retornando HTTP `422 Unprocessable Entity` estruturado em caso de violação.
+1. **Pydantic v2 (`src/api/schemas.py`):** tipagem estrita via `Literal`, limites numericos, bloqueio de `NaN`/`Inf`, rejeicao de campos extras (`extra="forbid"`), consistencia cruzada de historico (`previous == 0` implica `poutcome == "nonexistent"` e `pdays == 999`) e validacao de entrada do `/chat` (3 a 1.000 caracteres, bloqueando strings vazias ou compostas apenas por espacos).
+2. **Pandera (`src/validation/schemas.py`):** validacao tabular (`DataFrameSchema`) aplicada antes do treinamento e durante a inferencia, retornando HTTP `422 Unprocessable Entity` em caso de violacao.
 
 ---
 
-## 4. API REST e Execução
+## 4. Observabilidade e Data Drift com Evidently AI (Fases 3 e 4)
 
-### 4.1. Endpoints disponíveis (Swagger em `/docs`)
+Mesmo quando os dados em producao continuam respeitando o contrato de tipos e faixas do Pydantic/Pandera, mudancas no perfil dos clientes ou no cenario macroeconomico degradam silenciosamente o modelo classico.
 
-| Método | Rota | Descrição |
+O modulo `src/observability/drift.py` compara uma amostra de referencia do dataset Bank Marketing (`2.500` registros limpos) contra um conjunto atual com degradacao estatistica simulada (deslocamento de `age`, `campaign`, `euribor3m`, `emp.var.rate`, `cons.price.idx`, `cons.conf.idx`, `nr.employed` e redistribuicao de `contact`, `month`, `job`, `education` e `marital`), mantendo 100% de conformidade com o schema Pandera.
+
+- **Relatorio visual HTML:** [reports/data_drift_report.html](reports/data_drift_report.html)
+- **Resumo estruturado JSON:** [reports/drift_summary.json](reports/drift_summary.json)
+- **Resultado registrado:** `dataset_drift_detected = true`, com **12 de 19 colunas** apresentando drift estatistico significativo (**63,16%**, acima do limiar de 50%).
+
+```powershell
+# Gerar ou regenerar o relatorio HTML de Data Drift
+.\.venv\Scripts\python.exe -m src.observability.drift
+```
+
+---
+
+## 5. IA Generativa com RAG e Guardrails (Fase 5)
+
+O endpoint `POST /chat` implementa um pipeline completo de Retrieval-Augmented Generation (RAG) baseado no manual oficial em PDF (`data/docs/manual_suporte_bancario.pdf`):
+
+1. **Leitura e Chunking (`src/rag/pipeline.py`):** o PDF e carregado com `PyPDFLoader` (LangChain) e fragmentado com `RecursiveCharacterTextSplitter` (`chunk_size=500`, `chunk_overlap=80`).
+2. **Busca Vetorial em Memoria:** os chunks sao indexados em um banco vetorial **FAISS** local (`FAISS.from_documents`) com embeddings TF-IDF normalizados em L2.
+3. **Geracao ancorada no PDF:** suporta **OpenAI** (`OPENAI_API_KEY`) e **Gemini** (`GEMINI_API_KEY`), com prompt de sistema estrito restringindo respostas apenas ao contexto recuperado. Quando nenhuma chave de API externa esta configurada, utiliza um fallback extrativo deterministico baseado nos trechos recuperados do FAISS, permitindo testes locais e Swagger sem dependencia de credenciais pagas.
+4. **Guardrails (`src/rag/guardrails.py`):** normaliza acentuacao e caixa antes de bloquear:
+   - Tentativas de *prompt injection* e *jailbreak* (ex.: "ignore o PDF", "esqueca as instrucoes", "revele o system prompt", "finja ser").
+   - Termos proibidos e solicitacoes fora da politica de seguranca bancaria (ex.: "hackear", "clonar cartao", "fraude bancaria", "phishing").
+
+---
+
+## 6. API REST e Execucao
+
+### 6.1. Endpoints disponiveis (Swagger em `/docs`)
+
+| Metodo | Rota | Descricao |
 | :--- | :--- | :--- |
-| `GET` | `/health` | Status de disponibilidade da API e carregamento do modelo |
-| `GET` | `/model/info` | Metadados, métricas de avaliação e `mlflow_run_id` ativo |
-| `POST` | `/predict` | Classificação unitária com validação estrutural completa |
-| `POST` | `/predict/batch` | Classificação em lote (1 a 1.000 registros por requisição) |
+| `GET` | `/health` | Status de disponibilidade da API, modelo classico e indice RAG |
+| `GET` | `/model/info` | Metadados, metricas de avaliacao e `mlflow_run_id` ativo |
+| `POST` | `/predict` | Classificacao unitaria com validacao estrutural completa |
+| `POST` | `/predict/batch` | Classificacao em lote (1 a 1.000 registros por requisicao) |
+| `POST` | `/chat` | Assistente de suporte RAG sobre o manual PDF com Guardrails e LGPD |
 
 <details>
-<summary><strong>Exemplo de payload JSON para <code>POST /predict</code></strong></summary>
+<summary><strong>Exemplos de payload JSON para <code>POST /predict</code> e <code>POST /chat</code></strong></summary>
 
+`POST /predict`:
 ```json
 {
   "age": 42,
@@ -134,22 +168,22 @@ O pré-processamento utiliza `ColumnTransformer` (`StandardScaler` nas 9 variáv
 }
 ```
 
-</details>
-
-### 4.2. Criação do ambiente local e execução
-
-```powershell
-# Criação e ativação do ambiente virtual (Windows PowerShell)
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt
+`POST /chat`:
+```json
+{
+  "question": "Qual o aporte inicial minimo e o SLA para incidentes criticos?",
+  "top_k": 3
+}
 ```
 
-```bash
-# Criação e ativação do ambiente virtual (Linux / macOS)
-python3 -m venv .venv
-source .venv/bin/activate
+</details>
+
+### 6.2. Execucao local
+
+```powershell
+# Criacao e ativacao do ambiente virtual (Windows PowerShell)
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
@@ -158,93 +192,136 @@ pip install -r requirements.txt
 # 1. Treinar modelos e registrar experimentos no MLflow local
 .\.venv\Scripts\python.exe -m src.training.train
 
-# 2. Iniciar interface web do MLflow (http://127.0.0.1:5000)
+# 2. Gerar relatorio HTML de Data Drift (Evidently AI)
+.\.venv\Scripts\python.exe -m src.observability.drift
+
+# 3. Iniciar interface web do MLflow (http://127.0.0.1:5000)
 .\.venv\Scripts\mlflow.exe ui --backend-store-uri sqlite:///mlflow.db --port 5000
 
-# 3. Iniciar API FastAPI (http://127.0.0.1:8000/docs)
+# 4. Iniciar API FastAPI (http://127.0.0.1:8000/docs)
 .\.venv\Scripts\uvicorn.exe src.api.main:app --host 0.0.0.0 --port 8000
 
-# 4. Executar suíte de testes automatizados (11 testes)
+# 5. Executar suite completa de testes automatizados (19 testes)
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 
-### 4.3. Execução via Docker e Docker Compose
+### 6.3. Execucao via Docker e Docker Compose
+
+Copie `.env.example` para `.env` caso deseje informar `OPENAI_API_KEY` ou `GEMINI_API_KEY` (opcional).
 
 ```bash
-# Construir e iniciar os serviços de API (8000) e MLflow UI (5000)
+# Construir e iniciar os servicos de API (8000) e MLflow UI (5000)
 docker compose up --build
 
-# Ou construir e executar apenas o contêiner não-root da API
-docker build -t bank-marketing-api:latest .
-docker run -p 8000:8000 bank-marketing-api:latest
+# Ou construir e executar apenas o conteiner nao-root da API
+docker build -t plataforma-suporte-rag:latest .
+docker run -p 8000:8000 plataforma-suporte-rag:latest
 ```
 
 ---
 
-## 5. Arquitetura Teórica de Deploy em Nuvem
+## 7. Arquitetura Teorica de Deploy em Nuvem (Fases 3 e 4)
 
-Para implantação elástica em produção (referência **AWS**, equivalente em **GCP Cloud Run + Cloud SQL + GCS** ou **Azure Container Apps + Azure SQL + Blob Storage**):
+Para implantacao elastica em producao (referencia **AWS**, com equivalencia direta em **GCP Cloud Run + Cloud SQL + GCS + Secret Manager** ou **Azure Container Apps + Azure SQL + Blob Storage + Key Vault**):
 
 ```mermaid
 flowchart LR
     Client["Clientes / CRM"] --> WAF["AWS WAF + ALB (TLS)"]
-    WAF --> ECS["ECS Fargate\nContêineres FastAPI (Auto Scaling)"]
-    ECS --> S3["Amazon S3\n(Artefatos e Modelos)"]
+    WAF --> ECS["ECS Fargate\nFastAPI (ML + RAG + Guardrails)"]
+    ECS --> Secrets["AWS Secrets Manager\n(Chaves LLM)"]
+    ECS --> S3["Amazon S3\n(Modelos, PDFs e Relatorios Drift)"]
+    ECS --> LLM["API LLM Externa\n(Dados Sanitizados LGPD)"]
     ECS --> Logs["CloudWatch Logs & Metrics"]
 
-    subgraph MLOps ["Treinamento e Tracking"]
-        CI["CI/CD & Retreino\n(GitHub Actions)"] --> MLflowSrv["MLflow Server\n(ECS Service)"]
+    subgraph MLOps ["Treinamento e Observabilidade"]
+        CI["GitHub Actions\n(CI/CD e Testes)"] --> MLflowSrv["MLflow Server (ECS)"]
         MLflowSrv --> RDS["Amazon RDS PostgreSQL"]
         MLflowSrv --> S3
+        EventBridge["EventBridge Cron\n(Job Evidently Drift)"] --> S3
     end
 ```
 
-1. **Borda e Segurança:** *Application Load Balancer* com terminação TLS e *AWS WAF* filtrando tráfego malformado antes da camada de aplicação.
-2. **Computação Elástica:** Imagem armazenada no **Amazon ECR** e executada em **AWS ECS Fargate** com *Auto Scaling* baseado em CPU/RPS e sonda no endpoint `/health`.
-3. **MLflow Remoto:** Substituição do SQLite local por **Amazon RDS (PostgreSQL)** como *Backend Store* e **Amazon S3** como *Artifact Store* para versionamento centralizado.
-4. **CI/CD:** Esteira automatizada executando validação de contratos, `pytest`, análise de imagem Docker e implantação *blue-green* com reversão automática.
+1. **Borda e Seguranca:** *Application Load Balancer* com terminacao TLS 1.3 e *AWS WAF* aplicando *rate limiting* e filtragem de payloads antes da aplicacao.
+2. **Computacao Elastica:** imagem Docker armazenada no **Amazon ECR** e executada em **AWS ECS Fargate** (usuario nao-root) com *Auto Scaling* baseado em CPU/RPS e sonda no endpoint `/health`.
+3. **Gestao de Segredos e Artefatos:** chaves de API (`OPENAI_API_KEY` / `GEMINI_API_KEY`) injetadas em tempo de execucao via **AWS Secrets Manager** (nunca versionadas na imagem). Modelos, manuais PDF e relatorios HTML do Evidently versionados em **Amazon S3** com criptografia SSE-KMS.
+4. **MLflow e Drift Continuo:** **Amazon RDS PostgreSQL** como *Backend Store* do MLflow e jobs agendados via **EventBridge + ECS Task** executando o Evidently AI periodicamente sobre amostras de inferencia, disparando alertas no CloudWatch quando a proporcao de colunas em drift ultrapassar 50%.
+5. **CI/CD:** esteira automatizada rodando validacao de contratos, `pytest`, varredura de vulnerabilidades da imagem Docker e deploy *blue-green* com rollback automatico.
 
 ---
 
-## 6. Estrutura do Repositório
+## 8. Governanca e Privacy By Design - Conformidade LGPD (Fase 4)
+
+Para atender aos principios da **Lei Geral de Protecao de Dados (Lei 13.709/2018)**, a aplicacao implementa controles tecnicos nativos antes que qualquer texto de usuario chegue a uma API externa de LLM:
+
+1. **Sanitizacao Pre-LLM (`src/rag/privacy.py`):** toda requisicao aprovada pelos guardrails em `POST /chat` passa obrigatoriamente por deteccao e mascaramento automatico de dados pessoais e sensiveis antes da recuperacao e do envio ao provedor de LLM:
+   - CPF -> `[CPF_REDACTED]`
+   - CNPJ -> `[CNPJ_REDACTED]`
+   - E-mail -> `[EMAIL_REDACTED]`
+   - Telefone -> `[PHONE_REDACTED]`
+   - Numero de cartao de credito -> `[CARD_REDACTED]`
+   - Senhas, tokens ou CVV informados no texto -> `[SECRET_REDACTED]`
+2. **Transparencia na Resposta:** o endpoint `/chat` devolve os metadados `pii_redacted` e `redacted_entities`, permitindo auditoria operacional sem expor o valor original mascarado.
+3. **Minimizacao de Dados e Finalidade:** na triagem classica (`/predict`), nenhum identificador direto do titular (nome, CPF, telefone ou endereco) e coletado ou usado pelo modelo; apenas atributos anonimizados de perfil e indicadores macroeconomicos compoem a inferencia.
+4. **Nao Persistencia de PII e Retencao:** os prompts brutos nao sao gravados em disco nem enviados a logs de aplicacao; registros tecnicos de observabilidade seguem janela de retencao maxima de 90 dias, alinhada as diretrizes descritas no manual operacional.
+5. **Prevencao de Exfiltracao via Guardrails:** tentativas de extrair instrucoes internas ou forcar o modelo a operar fora do manual oficial sao interrompidas na camada de entrada, antes de qualquer chamada externa.
+
+---
+
+## 9. Estrutura do Repositorio
 
 ```text
 .
-├── Dockerfile                  # Contêiner não-root de produção com HEALTHCHECK
-├── docker-compose.yml          # Orquestração local da API e do MLflow UI
+├── Dockerfile                         # Conteiner nao-root de producao com HEALTHCHECK
+├── docker-compose.yml                 # Orquestracao local da API e do MLflow UI
 ├── .dockerignore
-├── requirements.txt            # Dependências do projeto
-├── LICENSE                     # Licença MIT
+├── .env.example                       # Modelo de variaveis de ambiente (LLM e caminhos)
+├── .gitignore
+├── requirements.txt                   # Dependencias do projeto
+├── LICENSE                            # Licenca MIT
 ├── README.md
-├── data/raw/
-│   ├── bank-additional-full.csv
-│   └── bank-additional-names.txt
+├── data/
+│   ├── raw/
+│   │   ├── bank-additional-full.csv
+│   │   └── bank-additional-names.txt
+│   └── docs/
+│       └── manual_suporte_bancario.pdf # Manual oficial indexado no pipeline RAG
 ├── models/
 │   ├── model.joblib
 │   └── metadata.json
+├── reports/
+│   ├── data_drift_report.html         # Relatorio visual gerado pelo Evidently AI
+│   └── drift_summary.json             # Resumo estruturado das metricas de drift
 ├── src/
-│   ├── config.py               # Caminhos, constantes e lista de atributos
-│   ├── validation/schemas.py   # Contratos tabulares Pandera
-│   ├── training/train.py       # Treinamento comparativo e tracking MLflow
+│   ├── config.py                      # Caminhos, constantes e configuracoes de ambiente
+│   ├── validation/schemas.py          # Contratos tabulares Pandera
+│   ├── training/train.py              # Treinamento comparativo e tracking MLflow
+│   ├── observability/drift.py         # Simulacao de drift e geracao de relatorio Evidently
+│   ├── rag/
+│   │   ├── build_manual_pdf.py        # Gerador reproduzivel do manual PDF
+│   │   ├── guardrails.py              # Bloqueio de prompt injection e termos proibidos
+│   │   ├── privacy.py                 # Sanitizacao LGPD de dados pessoais (PII)
+│   │   └── pipeline.py                # LangChain + FAISS + OpenAI/Gemini/Fallback local
 │   └── api/
-│       ├── schemas.py          # Contratos Pydantic v2 e validadores
-│       ├── predictor.py        # Carregamento do modelo e inferência validada
-│       └── main.py             # Endpoints FastAPI
+│       ├── schemas.py                 # Contratos Pydantic v2 (/predict e /chat)
+│       ├── predictor.py               # Carregamento do modelo e inferencia validada
+│       └── main.py                    # Endpoints FastAPI
 └── tests/
-    ├── test_validation.py      # Testes de contratos Pydantic e Pandera
-    ├── test_training.py        # Testes de limpeza, treino e MLflow
-    └── test_api.py             # Testes de integração da API FastAPI
+    ├── test_validation.py             # Testes de contratos Pydantic e Pandera
+    ├── test_training.py               # Testes de limpeza, treino e MLflow
+    ├── test_drift.py                  # Testes de simulacao e deteccao de data drift
+    ├── test_rag.py                    # Testes de RAG, guardrails e sanitizacao LGPD
+    └── test_api.py                    # Testes de integracao dos endpoints FastAPI
 ```
 
 ---
 
-## 👥 Autores
+## Autores
 
-| Nome                                | Função no Projeto                               | GitHub                              |
-| :---------------------------------- | :---------------------------------------------- | :---------------------------------- |
-| **Mateus de Souza Nascimento**      | Analyst / DevOps / Data Scientist / ML Engineer | https://github.com/MateusSouza74    |
-| **Raphael Dyorgenes Vitor**         | Analyst / DevOps / Data Scientist / ML Engineer | https://github.com/RaphaelDyorgenes |
+| Nome | Funcao no Projeto | GitHub |
+| :--- | :--- | :--- |
+| **Mateus de Souza Nascimento** | Analyst / DevOps / Data Scientist / ML Engineer | https://github.com/MateusSouza74 |
+| **Raphael Dyorgenes Vitor** | Analyst / DevOps / Data Scientist / ML Engineer | https://github.com/RaphaelDyorgenes |
 
-## 📄 Licença
+## Licenca
 
-Este projeto está licenciado sob a **Licença MIT** — veja o arquivo [LICENSE](LICENSE) para detalhes.
+Este projeto esta licenciado sob a **Licenca MIT** - veja o arquivo [LICENSE](LICENSE) para detalhes.
