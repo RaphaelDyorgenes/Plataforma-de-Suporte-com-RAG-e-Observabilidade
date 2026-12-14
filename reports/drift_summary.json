@@ -1,0 +1,141 @@
+{
+  "dataset_drift_detected": true,
+  "drift_share_threshold": 0.5,
+  "number_of_columns": 19,
+  "drifted_columns_count": 12,
+  "share_of_drifted_columns": 0.6316,
+  "drifted_columns": [
+    "age",
+    "campaign",
+    "cons.conf.idx",
+    "cons.price.idx",
+    "contact",
+    "education",
+    "emp.var.rate",
+    "euribor3m",
+    "job",
+    "marital",
+    "month",
+    "nr.employed"
+  ],
+  "column_details": {
+    "age": {
+      "method": "Wasserstein distance (normed)",
+      "threshold": 0.1,
+      "value": 1.656471,
+      "drift_detected": true
+    },
+    "campaign": {
+      "method": "Wasserstein distance (normed)",
+      "threshold": 0.1,
+      "value": 2.651691,
+      "drift_detected": true
+    },
+    "pdays": {
+      "method": "Wasserstein distance (normed)",
+      "threshold": 0.1,
+      "value": 0.0,
+      "drift_detected": false
+    },
+    "emp.var.rate": {
+      "method": "Wasserstein distance (normed)",
+      "threshold": 0.1,
+      "value": 1.728932,
+      "drift_detected": true
+    },
+    "cons.price.idx": {
+      "method": "Wasserstein distance (normed)",
+      "threshold": 0.1,
+      "value": 3.83403,
+      "drift_detected": true
+    },
+    "cons.conf.idx": {
+      "method": "Wasserstein distance (normed)",
+      "threshold": 0.1,
+      "value": 2.350503,
+      "drift_detected": true
+    },
+    "euribor3m": {
+      "method": "Wasserstein distance (normed)",
+      "threshold": 0.1,
+      "value": 1.376021,
+      "drift_detected": true
+    },
+    "nr.employed": {
+      "method": "Wasserstein distance (normed)",
+      "threshold": 0.1,
+      "value": 2.684671,
+      "drift_detected": true
+    },
+    "previous": {
+      "method": "Jensen-Shannon distance",
+      "threshold": 0.1,
+      "value": 0.0,
+      "drift_detected": false
+    },
+    "job": {
+      "method": "Jensen-Shannon distance",
+      "threshold": 0.1,
+      "value": 0.569148,
+      "drift_detected": true
+    },
+    "marital": {
+      "method": "Jensen-Shannon distance",
+      "threshold": 0.1,
+      "value": 0.315566,
+      "drift_detected": true
+    },
+    "education": {
+      "method": "Jensen-Shannon distance",
+      "threshold": 0.1,
+      "value": 0.44512,
+      "drift_detected": true
+    },
+    "default": {
+      "method": "Jensen-Shannon distance",
+      "threshold": 0.1,
+      "value": 0.0,
+      "drift_detected": false
+    },
+    "housing": {
+      "method": "Jensen-Shannon distance",
+      "threshold": 0.1,
+      "value": 0.0,
+      "drift_detected": false
+    },
+    "loan": {
+      "method": "Jensen-Shannon distance",
+      "threshold": 0.1,
+      "value": 0.0,
+      "drift_detected": false
+    },
+    "contact": {
+      "method": "Jensen-Shannon distance",
+      "threshold": 0.1,
+      "value": 0.357112,
+      "drift_detected": true
+    },
+    "month": {
+      "method": "Jensen-Shannon distance",
+      "threshold": 0.1,
+      "value": 0.709552,
+      "drift_detected": true
+    },
+    "day_of_week": {
+      "method": "Jensen-Shannon distance",
+      "threshold": 0.1,
+      "value": 0.0,
+      "drift_detected": false
+    },
+    "poutcome": {
+      "method": "Jensen-Shannon distance",
+      "threshold": 0.1,
+      "value": 0.0,
+      "drift_detected": false
+    }
+  },
+  "reference_rows": 2500,
+  "current_rows": 2500,
+  "html_report_path": "reports/data_drift_report.html",
+  "generated_at_utc": "2026-12-14T18:46:47.610194+00:00"
+}

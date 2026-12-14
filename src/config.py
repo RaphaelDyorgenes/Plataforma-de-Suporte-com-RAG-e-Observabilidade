@@ -8,6 +8,9 @@ DATA_RAW_PATH = ROOT_DIR / "data" / "raw" / "bank-additional-full.csv"
 MODELS_DIR = Path(os.getenv("MODELS_DIR", str(ROOT_DIR / "models")))
 MODEL_PATH = MODELS_DIR / "model.joblib"
 METADATA_PATH = MODELS_DIR / "metadata.json"
+REPORTS_DIR = Path(os.getenv("REPORTS_DIR", str(ROOT_DIR / "reports")))
+DRIFT_REPORT_PATH = REPORTS_DIR / "data_drift_report.html"
+DRIFT_SUMMARY_PATH = REPORTS_DIR / "drift_summary.json"
 
 MLFLOW_TRACKING_URI = os.getenv(
     "MLFLOW_TRACKING_URI",
