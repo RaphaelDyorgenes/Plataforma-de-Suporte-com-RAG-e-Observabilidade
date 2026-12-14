@@ -13,6 +13,8 @@ RUN pip install --upgrade pip && pip install -r requirements.txt
 
 COPY src/ ./src/
 COPY models/ ./models/
+COPY data/docs/ ./data/docs/
+COPY reports/ ./reports/
 
 RUN chown -R appuser:appuser /app
 USER appuser
