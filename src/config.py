@@ -11,6 +11,14 @@ METADATA_PATH = MODELS_DIR / "metadata.json"
 REPORTS_DIR = Path(os.getenv("REPORTS_DIR", str(ROOT_DIR / "reports")))
 DRIFT_REPORT_PATH = REPORTS_DIR / "data_drift_report.html"
 DRIFT_SUMMARY_PATH = REPORTS_DIR / "drift_summary.json"
+DOCS_DIR = Path(os.getenv("DOCS_DIR", str(ROOT_DIR / "data" / "docs")))
+MANUAL_PDF_PATH = Path(os.getenv("MANUAL_PDF_PATH", str(DOCS_DIR / "manual_suporte_bancario.pdf")))
+
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "auto").strip().lower()
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
+RAG_CHUNK_SIZE = int(os.getenv("RAG_CHUNK_SIZE", "500"))
+RAG_CHUNK_OVERLAP = int(os.getenv("RAG_CHUNK_OVERLAP", "80"))
 
 MLFLOW_TRACKING_URI = os.getenv(
     "MLFLOW_TRACKING_URI",

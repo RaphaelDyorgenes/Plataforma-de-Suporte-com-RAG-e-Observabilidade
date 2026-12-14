@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from typing import Literal
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 JobType = Literal[
     "admin.",
@@ -161,5 +161,52 @@ class HealthResponse(BaseModel):
 
     status: Literal["ok", "degraded"]
     model_loaded: bool
+    rag_loaded: bool = False
     best_model: str | None = None
     mlflow_run_id: str | None = None
+
+
+class ChatRequest(BaseModel):
+    """Payload de entrada para o assistente RAG de suporte tecnico."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    question: str = Field(
+        ...,
+        min_length=3,
+        max_length=1000,
+        description="Pergunta do chamado de suporte (entre 3 e 1000 caracteres).",
+    )
+    top_k: int = Field(
+        default=3,
+        ge=1,
+        le=5,
+        description="Quantidade maxima de trechos do manual recuperados no FAISS.",
+    )
+
+    @field_validator("question")
+    @classmethod
+    def validate_non_blank_question(cls, value: str) -> str:
+        cleaned = value.strip()
+        if len(cleaned) < 3:
+            raise ValueError("A pergunta nao pode ser vazia nem conter apenas espacos.")
+        return cleaned
+
+
+class ChatSource(BaseModel):
+    """Trecho do manual PDF utilizado como evidencia para a resposta."""
+
+    page: int = Field(..., ge=1)
+    snippet: str
+
+
+class ChatResponse(BaseModel):
+    """Resposta estruturada do endpoint /chat com metadados de seguranca e LGPD."""
+
+    answer: str
+    blocked: bool
+    block_reason: str | None = None
+    pii_redacted: bool
+    redacted_entities: list[str]
+    provider: str
+    sources: list[ChatSource]
