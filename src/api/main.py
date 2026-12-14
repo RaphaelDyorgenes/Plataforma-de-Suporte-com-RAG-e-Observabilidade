@@ -13,32 +13,40 @@ from src.api.predictor import ModelPredictor
 from src.api.schemas import (
     BatchPredictionResponse,
     BatchPredictRequest,
+    ChatRequest,
+    ChatResponse,
     ClientFeaturesRequest,
     HealthResponse,
     PredictionResponse,
 )
+from src.rag.pipeline import RAGSupportService
 
 predictor = ModelPredictor()
+rag_service = RAGSupportService()
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Carrega o artefato do modelo na inicialização da aplicação quando disponível."""
+    """Carrega o artefato do modelo e o indice vetorial RAG na inicializacao da aplicacao."""
     try:
         predictor.load()
     except FileNotFoundError:
-        # Permite que /health reporte estado degradado antes da execução do treinamento
+        # Permite que /health reporte estado degradado antes da execucao do treinamento
+        pass
+    try:
+        rag_service.load()
+    except FileNotFoundError:
         pass
     yield
 
 
 app = FastAPI(
-    title="Bank Marketing Classification API",
+    title="Plataforma de Suporte com Triagem ML, RAG e Observabilidade",
     description=(
-        "API REST para classificação de subscrição de depósito a prazo: "
-        "modelo clássico rastreado no MLflow, validação estrutural com Pydantic e Pandera e empacotamento Docker."
+        "API REST hibrida para classificacao de campanhas bancarias (modelo classico no MLflow), "
+        "validacao estrutural com Pydantic e Pandera, e assistente de suporte via RAG com Guardrails e LGPD."
     ),
-    version="1.0.0",
+    version="2.0.0",
     lifespan=lifespan,
 )
 
@@ -64,12 +72,21 @@ def _require_loaded_model() -> None:
         )
 
 
+def _require_loaded_rag() -> None:
+    if not rag_service.is_loaded:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="O indice RAG nao esta carregado. Gere o manual PDF antes de consultar /chat.",
+        )
+
+
 @app.get("/health", response_model=HealthResponse, tags=["Observabilidade"])
 def health() -> HealthResponse:
-    """Verifica a disponibilidade do serviço e do modelo em memória."""
+    """Verifica a disponibilidade do serviço, do modelo em memória e do índice RAG."""
     return HealthResponse(
-        status="ok" if predictor.is_loaded else "degraded",
+        status="ok" if predictor.is_loaded and rag_service.is_loaded else "degraded",
         model_loaded=predictor.is_loaded,
+        rag_loaded=rag_service.is_loaded,
         best_model=predictor.metadata.get("best_model"),
         mlflow_run_id=predictor.metadata.get("mlflow_run_id"),
     )
@@ -100,3 +117,11 @@ def predict_batch(payload: BatchPredictRequest) -> BatchPredictionResponse:
         total=len(results),
         predictions=[PredictionResponse(**item) for item in results],
     )
+
+
+@app.post("/chat", response_model=ChatResponse, tags=["IA Generativa e RAG"])
+def chat(payload: ChatRequest) -> ChatResponse:
+    """Responde duvidas tecnicas com base no manual PDF, aplicando Guardrails e sanitizacao LGPD."""
+    _require_loaded_rag()
+    result = rag_service.ask(question=payload.question, top_k=payload.top_k)
+    return ChatResponse(**result)
